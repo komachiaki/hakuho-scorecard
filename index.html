@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="白鳳CCスコア">
+<meta name="theme-color" content="#1b5e20">
+<title>白鳳CC スコア管理</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1 id="app-title">白鳳CC スコア管理</h1>
+  <div id="offline-badge" class="badge badge-offline" hidden>オフライン</div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab-btn is-active" data-view="view-score">スコア</button>
+  <button class="tab-btn" data-view="view-summary">集計</button>
+  <button class="tab-btn" data-view="view-round">ラウンド</button>
+  <button class="tab-btn" data-view="view-rules">ルール</button>
+</nav>
+
+<main>
+
+  <!-- スコア入力画面 -->
+  <section id="view-score" class="view is-active">
+    <div id="no-round-notice" class="notice" hidden>
+      ラウンドが開始されていません。「ラウンド」タブから新規ラウンドを開始してください。
+    </div>
+
+    <div id="score-content" hidden>
+      <div class="hole-nav">
+        <button id="hole-prev" class="btn-nav" aria-label="前のホール">◀</button>
+        <div class="hole-info">
+          <div class="hole-number">H<span id="hole-number">1</span></div>
+          <div class="hole-meta">
+            Par <span id="hole-par">4</span> ・ <span id="hole-yards">350y</span>
+          </div>
+        </div>
+        <button id="hole-next" class="btn-nav" aria-label="次のホール">▶</button>
+      </div>
+
+      <div id="hole-hazards" class="hole-hazards" hidden></div>
+
+      <div id="player-rows" class="player-rows"></div>
+    </div>
+  </section>
+
+  <!-- 集計画面 -->
+  <section id="view-summary" class="view">
+    <div id="summary-no-round" class="notice" hidden>ラウンドが開始されていません。</div>
+    <div id="summary-content" hidden>
+      <table class="summary-table" id="summary-table">
+        <thead>
+          <tr>
+            <th>順位</th>
+            <th>選手</th>
+            <th>合計</th>
+            <th>対パー</th>
+          </tr>
+        </thead>
+        <tbody id="summary-tbody"></tbody>
+      </table>
+
+      <h3>ホール別スコア</h3>
+      <div class="scroll-x">
+        <table class="detail-table" id="detail-table">
+          <thead id="detail-thead"></thead>
+          <tbody id="detail-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ラウンド管理画面 -->
+  <section id="view-round" class="view">
+    <h2>新規ラウンド開始</h2>
+    <form id="new-round-form" class="form">
+      <label>プレー日
+        <input type="date" id="round-date" required>
+      </label>
+      <label>プレーヤー1
+        <input type="text" id="player-name-0" placeholder="A" maxlength="10">
+      </label>
+      <label>プレーヤー2
+        <input type="text" id="player-name-1" placeholder="B" maxlength="10">
+      </label>
+      <label>プレーヤー3
+        <input type="text" id="player-name-2" placeholder="C" maxlength="10">
+      </label>
+      <label>プレーヤー4
+        <input type="text" id="player-name-3" placeholder="D" maxlength="10">
+      </label>
+      <button type="submit" class="btn-primary">新規ラウンド開始</button>
+    </form>
+
+    <h2>保存済みラウンドを開く</h2>
+    <div id="saved-rounds-list" class="saved-rounds-list">
+      <p class="muted">保存済みのラウンドはありません。</p>
+    </div>
+  </section>
+
+  <!-- ルール画面 -->
+  <section id="view-rules" class="view">
+    <div id="rules-content"></div>
+  </section>
+
+</main>
+
+<script src="course.js"></script>
+<script src="rules.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

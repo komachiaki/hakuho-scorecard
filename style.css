@@ -1,0 +1,312 @@
+:root {
+  --green: #1b5e20;
+  --green-light: #2e7d32;
+  --red: #c62828;
+  --bg: #f4f6f4;
+  --card-bg: #ffffff;
+  --border: #d8dedd;
+  --text: #1a1f1c;
+  --muted: #6b756f;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background: var(--green);
+  color: #fff;
+}
+
+.app-header h1 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge-offline {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.5);
+}
+
+.tabs {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--green-light);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 4px;
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.75);
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+
+.tab-btn.is-active {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+main {
+  padding: 12px 12px 40px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.view { display: none; }
+.view.is-active { display: block; }
+
+.notice {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  padding: 14px;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+.muted { color: var(--muted); }
+
+/* ホールナビ */
+.hole-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+}
+
+.btn-nav {
+  width: 56px;
+  height: 56px;
+  font-size: 1.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #f0f2f0;
+  color: var(--text);
+}
+
+.btn-nav:active { background: #dfe4e0; }
+
+.hole-info { text-align: center; flex: 1; }
+.hole-number { font-size: 1.8rem; font-weight: 800; color: var(--green); }
+.hole-meta { font-size: 0.95rem; color: var(--muted); margin-top: 2px; }
+
+.hole-hazards {
+  background: #ffebee;
+  border: 1px solid #ffcdd2;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+/* プレーヤー行 */
+.player-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.player-row.is-capped {
+  background: #fff3e0;
+  border-color: #ffcc80;
+}
+
+.player-name {
+  flex: 0 0 64px;
+  font-weight: 700;
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-btn {
+  width: 60px;
+  height: 60px;
+  font-size: 1.8rem;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  flex: 0 0 auto;
+}
+
+.score-btn.minus { background: #9e9e9e; }
+.score-btn.plus { background: var(--green); }
+.score-btn:disabled { background: #cfd3d0; color: #f0f0f0; }
+.score-btn:active:not(:disabled) { filter: brightness(0.9); }
+
+.score-value {
+  flex: 1;
+  text-align: center;
+  font-size: 2.1rem;
+  font-weight: 800;
+  min-width: 48px;
+}
+
+.score-value.unset { color: var(--muted); font-weight: 400; font-size: 1.6rem; }
+
+.cap-label {
+  flex: 0 0 100%;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #e65100;
+  margin-top: 2px;
+}
+
+/* 集計 */
+.summary-table, .detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card-bg);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.summary-table th, .summary-table td,
+.detail-table th, .detail-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.summary-table th { background: #eef2ee; }
+
+.scroll-x { overflow-x: auto; }
+
+.detail-table { min-width: 620px; }
+.detail-table th, .detail-table td { padding: 6px 4px; font-size: 0.82rem; }
+.detail-table td.par-cell { color: var(--muted); font-size: 0.72rem; }
+.detail-table td.over-par { color: var(--red); font-weight: 700; }
+.detail-table td.under-par { color: var(--green); font-weight: 700; }
+
+/* フォーム */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.form input, .form select {
+  font-size: 1rem;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.btn-primary {
+  margin-top: 6px;
+  padding: 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--green);
+  border: none;
+  border-radius: 10px;
+}
+
+.btn-primary:active { filter: brightness(0.92); }
+
+.btn-secondary {
+  padding: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--green);
+  background: #fff;
+  border: 1px solid var(--green);
+  border-radius: 10px;
+}
+
+.saved-round-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.saved-round-item .info { font-size: 0.9rem; }
+.saved-round-item .info .players { color: var(--muted); font-size: 0.8rem; }
+
+/* ルール */
+#rules-content h2 {
+  font-size: 1.05rem;
+  color: var(--green);
+  margin: 18px 0 8px;
+}
+
+#rules-content ul {
+  margin: 0 0 4px;
+  padding-left: 1.2em;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 10px 10px 1.6em;
+}
+
+#rules-content li {
+  margin: 6px 0;
+  line-height: 1.5;
+  font-size: 0.92rem;
+}
