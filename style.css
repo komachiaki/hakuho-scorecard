@@ -289,6 +289,84 @@ main {
 .saved-round-item .info { font-size: 0.9rem; }
 .saved-round-item .info .players { color: var(--muted); font-size: 0.8rem; }
 
+/* レイアップ計算 */
+.layup-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.layup-result-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.layup-result-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.layup-result-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* 番手設定 */
+.clubs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.club-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.club-row input[type="text"] {
+  flex: 0 0 90px;
+  min-width: 0;
+}
+
+.club-row input[type="number"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.club-row .club-yards-unit {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.club-row input {
+  font-size: 1rem;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.club-row .btn-delete {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fdecea;
+  color: var(--red);
+  font-size: 1.1rem;
+}
+
 /* ルール */
 #rules-content h2 {
   font-size: 1.05rem;

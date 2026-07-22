@@ -92,6 +92,8 @@
   function renderCurrentView() {
     if (state.view === "view-score") renderScoreView();
     else if (state.view === "view-summary") renderSummaryView();
+    else if (state.view === "view-layup") renderLayupView();
+    else if (state.view === "view-settings") renderSettingsView();
     else if (state.view === "view-round") renderRoundView();
     else if (state.view === "view-rules") renderRulesView();
   }
@@ -306,6 +308,178 @@
     }
   }
 
+  // ---------- 番手設定(レイアップ計算用) ----------
+
+  var STORAGE_KEY_CLUBS = "hakuho_cc_clubs";
+
+  function getClubs() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY_CLUBS);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      console.error("番手データの読み込みに失敗しました", e);
+      return [];
+    }
+  }
+
+  function saveClubs(clubs) {
+    localStorage.setItem(STORAGE_KEY_CLUBS, JSON.stringify(clubs));
+  }
+
+  function renderSettingsView() {
+    var clubs = getClubs();
+    var listEl = document.getElementById("clubs-list");
+    listEl.innerHTML = "";
+
+    if (clubs.length === 0) {
+      var p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = "まだ番手が登録されていません。「+ 番手を追加」から登録してください。";
+      listEl.appendChild(p);
+    }
+
+    clubs.forEach(function (club, idx) {
+      var row = document.createElement("div");
+      row.className = "club-row";
+
+      var nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.placeholder = "例: 7I";
+      nameInput.value = club.name || "";
+      nameInput.maxLength = 10;
+      nameInput.addEventListener("change", function () {
+        clubs[idx].name = nameInput.value.trim();
+        saveClubs(clubs);
+      });
+      row.appendChild(nameInput);
+
+      var yardsInput = document.createElement("input");
+      yardsInput.type = "number";
+      yardsInput.inputMode = "numeric";
+      yardsInput.min = "0";
+      yardsInput.placeholder = "キャリー(y)";
+      yardsInput.value = club.yards != null ? club.yards : "";
+      yardsInput.addEventListener("change", function () {
+        var v = parseFloat(yardsInput.value);
+        clubs[idx].yards = isNaN(v) ? 0 : v;
+        saveClubs(clubs);
+      });
+      row.appendChild(yardsInput);
+
+      var unit = document.createElement("span");
+      unit.className = "club-yards-unit";
+      unit.textContent = "y";
+      row.appendChild(unit);
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-delete";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", function () {
+        clubs.splice(idx, 1);
+        saveClubs(clubs);
+        renderSettingsView();
+      });
+      row.appendChild(delBtn);
+
+      listEl.appendChild(row);
+    });
+  }
+
+  function initSettingsView() {
+    document.getElementById("club-add-btn").addEventListener("click", function () {
+      var clubs = getClubs();
+      clubs.push({ name: "", yards: null });
+      saveClubs(clubs);
+      renderSettingsView();
+    });
+  }
+
+  // ---------- レイアップ計算(純関数・オフライン) ----------
+
+  // clubs: [{name, yards}] / remaining, hazardDistance, margin: number(y)
+  // 戻り値: { chipClub, reachClub, safeLimit }
+  //   chipClub  = ハザード手前に止められる最大番手(carry <= hazardDistance - margin) / 無ければ null
+  //   reachClub = 残り距離に最も近い番手 / 番手が無ければ null
+  function computeLayup(clubs, remaining, hazardDistance, margin) {
+    var usable = clubs.filter(function (c) { return c.name && c.yards > 0; });
+    margin = margin || 0;
+
+    var result = { chipClub: null, reachClub: null, safeLimit: null };
+
+    if (usable.length === 0) return result;
+
+    if (hazardDistance != null && !isNaN(hazardDistance)) {
+      var safeLimit = hazardDistance - margin;
+      result.safeLimit = safeLimit;
+      usable.forEach(function (c) {
+        if (c.yards <= safeLimit) {
+          if (!result.chipClub || c.yards > result.chipClub.yards) result.chipClub = c;
+        }
+      });
+    }
+
+    if (remaining != null && !isNaN(remaining)) {
+      usable.forEach(function (c) {
+        if (!result.reachClub || Math.abs(c.yards - remaining) < Math.abs(result.reachClub.yards - remaining)) {
+          result.reachClub = c;
+        }
+      });
+    }
+
+    return result;
+  }
+
+  function renderLayupView() {
+    var clubs = getClubs().filter(function (c) { return c.name && c.yards > 0; });
+    var noClubs = document.getElementById("layup-no-clubs");
+    var content = document.getElementById("layup-content");
+    if (clubs.length === 0) {
+      noClubs.hidden = false;
+      content.hidden = true;
+    } else {
+      noClubs.hidden = true;
+      content.hidden = false;
+    }
+  }
+
+  function initLayupView() {
+    var form = document.getElementById("layup-form");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var clubs = getClubs();
+      var remainingVal = document.getElementById("layup-remaining").value;
+      var hazardVal = document.getElementById("layup-hazard").value;
+      var marginVal = document.getElementById("layup-margin").value;
+
+      var remaining = remainingVal === "" ? null : parseFloat(remainingVal);
+      var hazardDistance = hazardVal === "" ? null : parseFloat(hazardVal);
+      var margin = marginVal === "" ? 0 : parseFloat(marginVal);
+
+      var result = computeLayup(clubs, remaining, hazardDistance, margin);
+      var resultEl = document.getElementById("layup-result");
+      resultEl.hidden = false;
+
+      var chipEl = document.getElementById("layup-chip-result");
+      if (hazardDistance == null) {
+        chipEl.textContent = "ハザードまでの距離が未入力です";
+      } else if (result.chipClub) {
+        chipEl.textContent = result.chipClub.name + "(" + result.chipClub.yards + "y) — ハザード手前 " + result.safeLimit + "yまで";
+      } else {
+        chipEl.textContent = "手前に止められる番手がありません(全番手がハザードを超えます)";
+      }
+
+      var reachEl = document.getElementById("layup-reach-result");
+      if (remaining == null) {
+        reachEl.textContent = "残り距離が未入力です";
+      } else if (result.reachClub) {
+        reachEl.textContent = result.reachClub.name + "(" + result.reachClub.yards + "y)";
+      } else {
+        reachEl.textContent = "-";
+      }
+    });
+  }
+
   // ---------- ラウンド管理画面 ----------
 
   function renderRoundView() {
@@ -432,6 +606,8 @@
     initNewRoundForm();
     initOfflineBadge();
     initServiceWorker();
+    initSettingsView();
+    initLayupView();
     switchView(getCurrentRound() ? "view-score" : "view-round");
   }
 

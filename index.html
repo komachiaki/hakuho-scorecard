@@ -22,6 +22,8 @@
 <nav class="tabs" id="tabs">
   <button class="tab-btn is-active" data-view="view-score">スコア</button>
   <button class="tab-btn" data-view="view-summary">集計</button>
+  <button class="tab-btn" data-view="view-layup">レイアップ</button>
+  <button class="tab-btn" data-view="view-settings">設定</button>
   <button class="tab-btn" data-view="view-round">ラウンド</button>
   <button class="tab-btn" data-view="view-rules">ルール</button>
 </nav>
@@ -76,6 +78,46 @@
         </table>
       </div>
     </div>
+  </section>
+
+  <!-- レイアップ計算画面 -->
+  <section id="view-layup" class="view">
+    <div id="layup-no-clubs" class="notice" hidden>
+      番手の飛距離が未登録です。「設定」タブでキャリー距離を登録してください。
+    </div>
+    <div id="layup-content">
+      <form id="layup-form" class="form">
+        <label>残り距離(y)
+          <input type="number" id="layup-remaining" inputmode="numeric" min="0" required>
+        </label>
+        <label>ハザードまでの距離(y)
+          <input type="number" id="layup-hazard" inputmode="numeric" min="0" placeholder="無ければ空欄でOK">
+        </label>
+        <label>安全マージン(y・任意)
+          <input type="number" id="layup-margin" inputmode="numeric" min="0" placeholder="例: 10">
+        </label>
+        <button type="submit" class="btn-primary">計算する</button>
+      </form>
+
+      <div id="layup-result" class="layup-result" hidden>
+        <div class="layup-result-card">
+          <div class="layup-result-label">刻む場合(ハザード手前)</div>
+          <div id="layup-chip-result" class="layup-result-value">-</div>
+        </div>
+        <div class="layup-result-card">
+          <div class="layup-result-label">届かせる場合(残り距離に最も近い)</div>
+          <div id="layup-reach-result" class="layup-result-value">-</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 設定画面(番手飛距離) -->
+  <section id="view-settings" class="view">
+    <h2>番手ごとのキャリー距離(y)</h2>
+    <p class="muted">番手名(例: 1W, 7I, PW)とキャリー距離を登録してください。入力するたびに自動保存されます。</p>
+    <div id="clubs-list" class="clubs-list"></div>
+    <button id="club-add-btn" class="btn-secondary" type="button">+ 番手を追加</button>
   </section>
 
   <!-- ラウンド管理画面 -->
