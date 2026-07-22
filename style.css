@@ -369,6 +369,20 @@ main {
   font-size: 1.1rem;
 }
 
+/* 結果共有 */
+.result-preview {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+  font-family: inherit;
+  resize: vertical;
+  background: #f7f9f7;
+  color: var(--text);
+}
+
 /* LLM相談 */
 .llm-disclaimer {
   background: #fff8e1;

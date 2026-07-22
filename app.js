@@ -568,6 +568,64 @@
     });
   }
 
+  // ---------- 結果テキスト書き出し(LINE貼り付け用) ----------
+
+  function generateResultText(round) {
+    var totals = computeTotals(round);
+    var ranked = totals.slice().sort(function (a, b) {
+      if (a.holesPlayed === 0 && b.holesPlayed === 0) return 0;
+      if (a.holesPlayed === 0) return 1;
+      if (b.holesPlayed === 0) return -1;
+      return a.strokes - b.strokes;
+    });
+
+    var lines = [];
+    lines.push(round.course);
+    lines.push(round.date);
+    lines.push("");
+    lines.push("【結果】");
+    ranked.forEach(function (r, i) {
+      if (r.holesPlayed === 0) {
+        lines.push((i + 1) + "位 " + r.name + ": -");
+      } else {
+        lines.push((i + 1) + "位 " + r.name + ": " + r.strokes + " (" + toParLabel(r.toPar) + ")");
+      }
+    });
+    lines.push("");
+    lines.push("【ホール別スコア】(- は未入力)");
+    for (var p = 0; p < NUM_PLAYERS; p++) {
+      var scoresStr = round.scores[p].map(function (s) { return s > 0 ? s : "-"; }).join(",");
+      lines.push(round.players[p] + ": " + scoresStr);
+    }
+    return lines.join("\n");
+  }
+
+  function initResultCopy() {
+    document.getElementById("copy-result-btn").addEventListener("click", async function () {
+      var round = getCurrentRound();
+      if (!round) return;
+      var text = generateResultText(round);
+      var preview = document.getElementById("result-text-preview");
+      preview.value = text;
+
+      var messageEl = document.getElementById("copy-result-message");
+      try {
+        await navigator.clipboard.writeText(text);
+        messageEl.textContent = "コピーしました。LINEなどに貼り付けてください。";
+      } catch (e) {
+        preview.focus();
+        preview.select();
+        try {
+          document.execCommand("copy");
+          messageEl.textContent = "コピーしました。LINEなどに貼り付けてください。";
+        } catch (e2) {
+          messageEl.textContent = "自動コピーに失敗しました。下のテキストを手動で選択してコピーしてください。";
+        }
+      }
+      messageEl.hidden = false;
+    });
+  }
+
   // ---------- ラウンド管理画面 ----------
 
   function renderRoundView() {
@@ -698,6 +756,7 @@
     initLayupView();
     initApiKeyInput();
     initLlmView();
+    initResultCopy();
     switchView(getCurrentRound() ? "view-score" : "view-round");
   }
 
