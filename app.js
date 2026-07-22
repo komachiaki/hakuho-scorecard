@@ -417,11 +417,21 @@
     update();
   }
 
+  function initServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function (err) {
+        console.error("Service Worker の登録に失敗しました", err);
+      });
+    });
+  }
+
   function init() {
     initTabs();
     initHoleNav();
     initNewRoundForm();
     initOfflineBadge();
+    initServiceWorker();
     switchView(getCurrentRound() ? "view-score" : "view-round");
   }
 
