@@ -135,6 +135,14 @@
       hazardsEl.hidden = true;
     }
 
+    var notesEl = document.getElementById("hole-notes");
+    if (holeData.notes) {
+      notesEl.hidden = false;
+      notesEl.textContent = "📝 " + holeData.notes;
+    } else {
+      notesEl.hidden = true;
+    }
+
     document.getElementById("hole-prev").disabled = holeIdx === 0;
     document.getElementById("hole-next").disabled = holeIdx === NUM_HOLES - 1;
 
