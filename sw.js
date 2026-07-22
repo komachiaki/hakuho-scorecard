@@ -2,7 +2,7 @@
 // app shell と course.js に登録された画像をprecacheし、オフラインで本体が動くようにする。
 // Anthropic API など他オリジンへのfetchは素通しし、キャッシュ/オフライン処理の対象にしない。
 
-const CACHE_NAME = "hakuho-cc-v1";
+const CACHE_NAME = "hakuho-cc-v2";
 
 const APP_SHELL = [
   "./",
@@ -11,6 +11,7 @@ const APP_SHELL = [
   "./app.js",
   "./course.js",
   "./rules.js",
+  "./llm.js",
   "./manifest.json",
   "./images/icon-192.png",
   "./images/icon-512.png",

@@ -54,6 +54,7 @@ body {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   position: sticky;
   top: 0;
   z-index: 5;
@@ -61,12 +62,13 @@ body {
 }
 
 .tab-btn {
-  flex: 1;
-  padding: 12px 4px;
+  flex: 1 1 auto;
+  min-width: 72px;
+  padding: 10px 2px;
   background: transparent;
   border: none;
   color: rgba(255,255,255,0.75);
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   font-weight: 600;
   border-bottom: 3px solid transparent;
 }
@@ -365,6 +367,28 @@ main {
   background: #fdecea;
   color: var(--red);
   font-size: 1.1rem;
+}
+
+/* LLM相談 */
+.llm-disclaimer {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.llm-answer {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 14px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 0.95rem;
 }
 
 /* ルール */

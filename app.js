@@ -93,6 +93,7 @@
     if (state.view === "view-score") renderScoreView();
     else if (state.view === "view-summary") renderSummaryView();
     else if (state.view === "view-layup") renderLayupView();
+    else if (state.view === "view-llm") renderLlmView();
     else if (state.view === "view-settings") renderSettingsView();
     else if (state.view === "view-round") renderRoundView();
     else if (state.view === "view-rules") renderRulesView();
@@ -480,6 +481,93 @@
     });
   }
 
+  // ---------- APIキー設定 ----------
+
+  var STORAGE_KEY_API_KEY = "hakuho_cc_anthropic_api_key";
+
+  function getApiKey() {
+    return localStorage.getItem(STORAGE_KEY_API_KEY) || "";
+  }
+
+  function setApiKey(key) {
+    localStorage.setItem(STORAGE_KEY_API_KEY, key);
+  }
+
+  function initApiKeyInput() {
+    var input = document.getElementById("api-key-input");
+    input.value = getApiKey();
+    input.addEventListener("change", function () {
+      setApiKey(input.value.trim());
+    });
+    document.getElementById("api-key-toggle").addEventListener("click", function () {
+      input.type = input.type === "password" ? "text" : "password";
+    });
+  }
+
+  // ---------- LLM相談画面 ----------
+
+  function populateLlmHoleSelect() {
+    var select = document.getElementById("llm-hole-select");
+    if (select.options.length > 0) return; // 一度だけ選択肢を構築
+    HOLES.forEach(function (h) {
+      var opt = document.createElement("option");
+      opt.value = h.hole;
+      opt.textContent = "H" + h.hole + " (Par " + h.par + ")";
+      select.appendChild(opt);
+    });
+    var round = getCurrentRound();
+    select.value = round ? (round.lastHole || 1) : 1;
+  }
+
+  function renderLlmView() {
+    var offlineNotice = document.getElementById("llm-offline-notice");
+    var nokeyNotice = document.getElementById("llm-nokey-notice");
+    var content = document.getElementById("llm-content");
+
+    var online = LLM.isOnline();
+    var hasKey = !!getApiKey();
+
+    offlineNotice.hidden = online;
+    nokeyNotice.hidden = !online || hasKey;
+    content.hidden = !online || !hasKey;
+
+    if (online && hasKey) {
+      populateLlmHoleSelect();
+    }
+  }
+
+  function initLlmView() {
+    window.addEventListener("online", renderLlmView);
+    window.addEventListener("offline", renderLlmView);
+
+    document.getElementById("llm-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var holeNumber = parseInt(document.getElementById("llm-hole-select").value, 10);
+      var question = document.getElementById("llm-question").value.trim();
+      var hole = HOLES[holeNumber - 1];
+
+      var loadingEl = document.getElementById("llm-loading");
+      var errorEl = document.getElementById("llm-error");
+      var answerEl = document.getElementById("llm-answer");
+      errorEl.hidden = true;
+      answerEl.hidden = true;
+
+      if (!question) return;
+
+      loadingEl.hidden = false;
+      try {
+        var answer = await LLM.askAboutHole(question, hole, getApiKey());
+        answerEl.textContent = answer;
+        answerEl.hidden = false;
+      } catch (err) {
+        errorEl.textContent = err.message || String(err);
+        errorEl.hidden = false;
+      } finally {
+        loadingEl.hidden = true;
+      }
+    });
+  }
+
   // ---------- ラウンド管理画面 ----------
 
   function renderRoundView() {
@@ -608,6 +696,8 @@
     initServiceWorker();
     initSettingsView();
     initLayupView();
+    initApiKeyInput();
+    initLlmView();
     switchView(getCurrentRound() ? "view-score" : "view-round");
   }
 
