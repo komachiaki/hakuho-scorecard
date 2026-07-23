@@ -125,6 +125,16 @@ main {
 .hole-number { font-size: 1.8rem; font-weight: 800; color: var(--green); }
 .hole-meta { font-size: 0.95rem; color: var(--muted); margin-top: 2px; }
 
+.hole-image {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  background: #e8ebe8;
+}
+
 .hole-hazards {
   background: #ffebee;
   border: 1px solid #ffcdd2;
@@ -132,6 +142,7 @@ main {
   padding: 10px 12px;
   margin-bottom: 10px;
   font-size: 0.9rem;
+  white-space: pre-line;
 }
 
 .hole-notes {
@@ -141,6 +152,7 @@ main {
   padding: 10px 12px;
   margin-bottom: 10px;
   font-size: 0.88rem;
+  white-space: pre-line;
 }
 
 /* プレーヤー行 */

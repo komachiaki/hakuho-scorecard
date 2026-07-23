@@ -25,9 +25,14 @@
 
   function buildHoleContext(hole) {
     if (!hole) return "";
+    var yardsParts = [];
+    if (hole.yards.back != null) yardsParts.push("back " + hole.yards.back + "y");
+    yardsParts.push("regular " + hole.yards.regular + "y");
+    if (hole.yards.ladies != null) yardsParts.push("ladies " + hole.yards.ladies + "y");
+
     var lines = [
       "ホール " + hole.hole + " / Par " + hole.par,
-      "距離(back/regular/ladies): " + hole.yards.back + "y / " + hole.yards.regular + "y / " + hole.yards.ladies + "y",
+      "距離: " + yardsParts.join(" / "),
       "ハザード: " + (hole.hazards || "特になし"),
       "メモ: " + (hole.notes || "特になし"),
     ];

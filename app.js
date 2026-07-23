@@ -124,8 +124,20 @@
 
     document.getElementById("hole-number").textContent = holeData.hole;
     document.getElementById("hole-par").textContent = holeData.par;
+    var otherTees = [];
+    if (holeData.yards.back != null) otherTees.push("back " + holeData.yards.back + "y");
+    if (holeData.yards.ladies != null) otherTees.push("ladies " + holeData.yards.ladies + "y");
     document.getElementById("hole-yards").textContent =
-      holeData.yards.regular + "y (back " + holeData.yards.back + "y / ladies " + holeData.yards.ladies + "y)";
+      holeData.yards.regular + "y" + (otherTees.length ? " (" + otherTees.join(" / ") + ")" : "");
+
+    var imageEl = document.getElementById("hole-image");
+    if (holeData.image) {
+      imageEl.hidden = false;
+      imageEl.src = holeData.image;
+      imageEl.onerror = function () { imageEl.hidden = true; };
+    } else {
+      imageEl.hidden = true;
+    }
 
     var hazardsEl = document.getElementById("hole-hazards");
     if (holeData.hazards) {
