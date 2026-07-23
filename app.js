@@ -158,13 +158,13 @@
     document.getElementById("hole-prev").disabled = holeIdx === 0;
     document.getElementById("hole-next").disabled = holeIdx === NUM_HOLES - 1;
 
-    var cap = holeData.par * 2;
+    var doublePar = holeData.par * 2;
     var rowsEl = document.getElementById("player-rows");
     rowsEl.innerHTML = "";
 
     for (var p = 0; p < NUM_PLAYERS; p++) {
       var score = round.scores[p][holeIdx];
-      var isCapped = score >= cap && score > 0;
+      var isCapped = score >= doublePar && score > 0;
 
       var row = document.createElement("div");
       row.className = "player-row" + (isCapped ? " is-capped" : "");
@@ -191,7 +191,7 @@
       var plusBtn = document.createElement("button");
       plusBtn.className = "score-btn plus";
       plusBtn.textContent = "+";
-      plusBtn.disabled = score >= cap;
+      plusBtn.disabled = score >= MAX_STROKES;
       plusBtn.addEventListener("click", (function (playerIdx) {
         return function () { changeScore(playerIdx, holeIdx, 1); };
       })(p));
@@ -200,7 +200,7 @@
       if (isCapped) {
         var capLabel = document.createElement("div");
         capLabel.className = "cap-label";
-        capLabel.textContent = "ダブルパー上限に到達 → 拾い上げてください";
+        capLabel.textContent = "ダブルパーに到達しています(拾い上げの目安。続けて入力も可能)";
         row.appendChild(capLabel);
       }
 
@@ -208,15 +208,15 @@
     }
   }
 
+  var MAX_STROKES = 99; // ダブルパーは目安表示のみで入力はブロックしない。暴走防止の上限
+
   function changeScore(playerIdx, holeIdx, delta) {
     var round = getCurrentRound();
     if (!round) return;
-    var holeData = HOLES[holeIdx];
-    var cap = holeData.par * 2;
     var current = round.scores[playerIdx][holeIdx];
     var next = current + delta;
     if (next < 0) next = 0;
-    if (next > cap) next = cap;
+    if (next > MAX_STROKES) next = MAX_STROKES;
     round.scores[playerIdx][holeIdx] = next;
     persistRound(round);
     renderScoreView();

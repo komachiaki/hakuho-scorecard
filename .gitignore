@@ -1,0 +1,8 @@
+# APIキーなどの秘密情報を誤ってコミットしないための保険
+# (アプリ自体はAPIキーをlocalStorageにのみ保存し、ファイルには書き出さない)
+.env
+.env.*
+*.key
+*apikey*
+*api_key*
+secrets.json
