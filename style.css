@@ -312,7 +312,40 @@ main {
 .saved-round-item .info { font-size: 0.9rem; }
 .saved-round-item .info .players { color: var(--muted); font-size: 0.8rem; }
 
-/* レイアップ計算 */
+/* レイアップ計算(コースガイド) */
+.hole-meta-box {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--green);
+  margin: 6px 0 10px;
+}
+
+.marker-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.marker-card-label {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.marker-card-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: 3px 0;
+}
+
+.marker-card-row .value {
+  font-weight: 700;
+  color: var(--green);
+}
+
+
 .layup-result {
   display: flex;
   flex-direction: column;

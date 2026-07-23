@@ -89,12 +89,28 @@
     </div>
   </section>
 
-  <!-- レイアップ計算画面 -->
+  <!-- レイアップ計算画面(コースガイド) -->
   <section id="view-layup" class="view">
     <div id="layup-no-clubs" class="notice" hidden>
       番手の飛距離が未登録です。「設定」タブでキャリー距離を登録してください。
     </div>
     <div id="layup-content">
+      <label>ホール
+        <select id="layup-hole-select"></select>
+      </label>
+
+      <div class="hole-meta-box">
+        <span id="layup-hole-meta"></span>
+      </div>
+      <div id="layup-hole-notes" class="hole-notes" hidden></div>
+
+      <h3>ティーショットの目安</h3>
+      <div id="layup-markers"></div>
+      <div id="layup-no-markers" class="muted" hidden>
+        このホールの特定ハザード距離データはありません。下の距離計算をご利用ください。
+      </div>
+
+      <h3>残り距離から計算(任意・アプローチなどで)</h3>
       <form id="layup-form" class="form">
         <label>残り距離(y)
           <input type="number" id="layup-remaining" inputmode="numeric" min="0" required>

@@ -451,6 +451,94 @@
     return result;
   }
 
+  // clubs: [{name, yards}] / hazardYards: number
+  // 戻り値: { safeClub, clearClub }
+  //   safeClub  = 手前に安全に止められる最大番手(carry <= hazardYards) / 無ければ null
+  //   clearClub = ちょうど超えられる最小番手(carry >= hazardYards) / 無ければ null
+  function computeHazardOptions(clubs, hazardYards) {
+    var usable = clubs.filter(function (c) { return c.name && c.yards > 0; });
+    var result = { safeClub: null, clearClub: null };
+    usable.forEach(function (c) {
+      if (c.yards <= hazardYards) {
+        if (!result.safeClub || c.yards > result.safeClub.yards) result.safeClub = c;
+      }
+      if (c.yards >= hazardYards) {
+        if (!result.clearClub || c.yards < result.clearClub.yards) result.clearClub = c;
+      }
+    });
+    return result;
+  }
+
+  function populateLayupHoleSelect() {
+    var select = document.getElementById("layup-hole-select");
+    if (select.options.length > 0) return; // 一度だけ選択肢を構築
+    HOLES.forEach(function (h) {
+      var opt = document.createElement("option");
+      opt.value = h.hole;
+      opt.textContent = "H" + h.hole + " (Par " + h.par + ")";
+      select.appendChild(opt);
+    });
+    var round = getCurrentRound();
+    select.value = round ? (round.lastHole || 1) : 1;
+  }
+
+  function renderLayupHoleInfo() {
+    var holeNumber = parseInt(document.getElementById("layup-hole-select").value, 10);
+    var hole = HOLES[holeNumber - 1];
+    var clubs = getClubs().filter(function (c) { return c.name && c.yards > 0; });
+
+    document.getElementById("layup-hole-meta").textContent =
+      "H" + hole.hole + " Par " + hole.par + " / " + hole.yards.regular + "y" +
+      (hole.yards.back != null ? "(back " + hole.yards.back + "y)" : "");
+
+    var notesEl = document.getElementById("layup-hole-notes");
+    if (hole.notes) {
+      notesEl.hidden = false;
+      notesEl.textContent = "📝 " + hole.notes;
+    } else {
+      notesEl.hidden = true;
+    }
+
+    var markersEl = document.getElementById("layup-markers");
+    var noMarkersEl = document.getElementById("layup-no-markers");
+    markersEl.innerHTML = "";
+
+    var markers = hole.keyDistances || [];
+    if (markers.length === 0) {
+      noMarkersEl.hidden = false;
+    } else {
+      noMarkersEl.hidden = true;
+      markers.forEach(function (marker) {
+        var opt = computeHazardOptions(clubs, marker.yards);
+        var card = document.createElement("div");
+        card.className = "marker-card";
+
+        var label = document.createElement("div");
+        label.className = "marker-card-label";
+        label.textContent = marker.label + "(" + marker.yards + "y)";
+        card.appendChild(label);
+
+        var safeRow = document.createElement("div");
+        safeRow.className = "marker-card-row";
+        safeRow.innerHTML = "<span>手前に止めるなら</span><span class=\"value\">" +
+          (opt.safeClub ? escapeHtml(opt.safeClub.name) + "(" + opt.safeClub.yards + "y)" : "登録番手では届きません") + "</span>";
+        card.appendChild(safeRow);
+
+        var clearRow = document.createElement("div");
+        clearRow.className = "marker-card-row";
+        clearRow.innerHTML = "<span>越えるなら</span><span class=\"value\">" +
+          (opt.clearClub ? escapeHtml(opt.clearClub.name) + "(" + opt.clearClub.yards + "y)" : "登録番手では超えられません") + "</span>";
+        card.appendChild(clearRow);
+
+        markersEl.appendChild(card);
+      });
+    }
+
+    // 残り距離の手動計算欄には、ホールのレギュラーティー距離を初期値として自動セット
+    document.getElementById("layup-remaining").value = hole.yards.regular;
+    document.getElementById("layup-result").hidden = true;
+  }
+
   function renderLayupView() {
     var clubs = getClubs().filter(function (c) { return c.name && c.yards > 0; });
     var noClubs = document.getElementById("layup-no-clubs");
@@ -458,13 +546,17 @@
     if (clubs.length === 0) {
       noClubs.hidden = false;
       content.hidden = true;
-    } else {
-      noClubs.hidden = true;
-      content.hidden = false;
+      return;
     }
+    noClubs.hidden = true;
+    content.hidden = false;
+    populateLayupHoleSelect();
+    renderLayupHoleInfo();
   }
 
   function initLayupView() {
+    document.getElementById("layup-hole-select").addEventListener("change", renderLayupHoleInfo);
+
     var form = document.getElementById("layup-form");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
