@@ -20,6 +20,12 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
+  touch-action: manipulation;
+}
+
+/* iOS Safariの連続タップがダブルタップズームと誤認識されるのを防ぐ */
+button {
+  touch-action: manipulation;
 }
 
 body {
